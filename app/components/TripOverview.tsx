@@ -6,14 +6,21 @@ interface TripOverviewProps {
   trip: Trip;
 }
 
-const stats = [
-  { icon: "📅", label: "Days", value: "TBD" },
-  { icon: "🌍", label: "Countries", value: "TBD" },
-  { icon: "🛫", label: "Flights", value: "TBD" },
-  { icon: "👥", label: "Travelers", value: "GABA" },
-];
-
 export default function TripOverview({ trip }: TripOverviewProps) {
+  const hasDays = trip.days.length > 0;
+  const countryCount = new Set(trip.days.map((d) => d.country)).size;
+  const flightCount = trip.days.reduce(
+    (sum, d) => sum + d.events.filter((e) => e.type === "flight").length,
+    0
+  );
+
+  const stats = [
+    { icon: "📅", label: "Days", value: hasDays ? String(trip.days.length) : "TBD" },
+    { icon: "🌍", label: "Countries", value: hasDays ? String(countryCount) : "TBD" },
+    { icon: "🛫", label: "Flights", value: hasDays ? String(flightCount) : "TBD" },
+    { icon: "👥", label: "Travelers", value: "GABA" },
+  ];
+
   return (
     <div style={{ padding: "20px 16px 0", maxWidth: 480, margin: "0 auto" }}>
       {/* Hero card */}
@@ -101,8 +108,17 @@ export default function TripOverview({ trip }: TripOverviewProps) {
       >
         <span style={{ fontSize: 20, flexShrink: 0 }}>📌</span>
         <p style={{ margin: 0, fontSize: 13, color: "#cbd5e1", lineHeight: 1.6 }}>
-          <strong style={{ color: "#f4a261" }}>Heads up, GABA crew!</strong> The full itinerary is coming soon.
-          Once finalized, you&apos;ll see daily plans, times, and activities right here. Stay tuned! 🎉
+          {hasDays ? (
+            <>
+              <strong style={{ color: "#f4a261" }}>Heads up, GABA crew!</strong> The itinerary is live —
+              check the Itinerary tab for the day-by-day plan. Some spots are still TBD, so stay flexible! 🎉
+            </>
+          ) : (
+            <>
+              <strong style={{ color: "#f4a261" }}>Heads up, GABA crew!</strong> The full itinerary is coming soon.
+              Once finalized, you&apos;ll see daily plans, times, and activities right here. Stay tuned! 🎉
+            </>
+          )}
         </p>
       </div>
     </div>
